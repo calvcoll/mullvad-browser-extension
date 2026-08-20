@@ -1,8 +1,8 @@
 // generate stub index.html files for dev entry
-import { execSync } from 'child_process';
 import fs from 'fs-extra';
 import chokidar from 'chokidar';
-import { r, port, isDev, log } from './utils';
+import { writeManifest } from './manifest.ts';
+import { r, port, isDev, log } from './utils.ts';
 
 /**
  * Stub index.html to use Vite in development
@@ -19,10 +19,6 @@ async function stubIndexHtml() {
     await fs.writeFile(r(`extension/dist/${view}/index.html`), data, 'utf-8');
     log('PRE', `stub ${view}`);
   }
-}
-
-function writeManifest() {
-  execSync('npx esno ./scripts/manifest.ts', { stdio: 'inherit' });
 }
 
 writeManifest();

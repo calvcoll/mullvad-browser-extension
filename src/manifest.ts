@@ -1,7 +1,7 @@
 import fs from 'fs-extra';
 import type { Manifest } from 'webextension-polyfill';
 import type PkgType from '../package.json';
-import { isDev, port, r, target } from '../scripts/utils';
+import { isDev, port, r, target } from '../scripts/utils.ts';
 
 // Chrome MV3 rejects SVG icons, so a rasterized PNG set is used for that target.
 // See scripts/generateIcons.ts (extension/assets/icons/mullvad-logo-*.png).

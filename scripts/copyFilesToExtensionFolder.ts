@@ -1,6 +1,6 @@
 // copy README.md and LICENSE.md, so they will be added to package
 import { copy, pathExists } from 'fs-extra';
-import { extensionDir, target, r } from './utils';
+import { extensionDir, target, r } from './utils.ts';
 
 const filesToCopy = ['README.md', 'LICENSE.md'];
 
