@@ -1,3 +1,4 @@
+import browserAction from '@/helpers/browserAction';
 import { checkDomain } from '@/helpers/domain';
 import { isLocalOrReservedIP } from '@/helpers/socksProxy/socksProxy';
 import { ProxyDetails } from '@/helpers/socksProxy/socksProxy.types';
@@ -31,7 +32,7 @@ export const updateTabProxyBadge = async (
 
   // Block for local/reserved IPs
   if (isLocalOrReservedIP(tabHost)) {
-    browser.browserAction.setTitle({ tabId, title: 'Local/Reserved IP - No proxy needed' });
+    browserAction.setTitle({ tabId, title: 'Local/Reserved IP - No proxy needed' });
     await setTabExtBadge(tab, false, false);
     return;
   }
@@ -40,7 +41,7 @@ export const updateTabProxyBadge = async (
   if (randomProxyModeParsed) {
     // If it's random proxy mode, we show a shuffle icon on the badge
     const title = `Random proxy`;
-    browser.browserAction.setTitle({ tabId, title });
+    browserAction.setTitle({ tabId, title });
     await setTabExtBadge(tab, true, false, '🔀', true);
     return;
   }
@@ -48,7 +49,7 @@ export const updateTabProxyBadge = async (
   // 1. Check subdomain level
   if (hasSubdomain) {
     if (excludedHostsParsed.includes(fullHost)) {
-      browser.browserAction.setTitle({ tabId, title: `${fullHost} is set to never be proxied` });
+      browserAction.setTitle({ tabId, title: `${fullHost} is set to never be proxied` });
       await setTabExtBadge(tab, false, true);
       return;
     }
@@ -56,7 +57,7 @@ export const updateTabProxyBadge = async (
     if (hostProxiesDetailsParsed[fullHost]?.socksEnabled) {
       const proxyDNSMessage = activeProxyDetails.proxyDNS ? 'DNS proxied' : 'DNS not proxied';
       const title = `${activeProxyDetails.city}, ${activeProxyDetails.country}\nServer: ${activeProxyDetails.server}\n${proxyDNSMessage}`;
-      browser.browserAction.setTitle({ tabId, title });
+      browserAction.setTitle({ tabId, title });
       await setTabExtBadge(tab, true, false, activeProxyDetails.countryCode);
       return;
     }
@@ -64,7 +65,7 @@ export const updateTabProxyBadge = async (
 
   // 2. Check domain level
   if (excludedHostsParsed.includes(domain)) {
-    browser.browserAction.setTitle({ tabId, title: `${domain} is set to never be proxied` });
+    browserAction.setTitle({ tabId, title: `${domain} is set to never be proxied` });
     await setTabExtBadge(tab, false, true);
     return;
   }
@@ -72,7 +73,7 @@ export const updateTabProxyBadge = async (
   if (hostProxiesDetailsParsed[domain]?.socksEnabled) {
     const proxyDNSMessage = activeProxyDetails.proxyDNS ? 'DNS proxied' : 'DNS not proxied';
     const title = `${activeProxyDetails.city}, ${activeProxyDetails.country}\nServer: ${activeProxyDetails.server}\n${proxyDNSMessage}`;
-    browser.browserAction.setTitle({ tabId, title });
+    browserAction.setTitle({ tabId, title });
     await setTabExtBadge(tab, true, false, activeProxyDetails.countryCode);
     return;
   }
@@ -81,13 +82,13 @@ export const updateTabProxyBadge = async (
   if (globalProxyDetailsParsed.socksEnabled) {
     const proxyDNSMessage = activeProxyDetails.proxyDNS ? 'DNS proxied' : 'DNS not proxied';
     const title = `${activeProxyDetails.city}, ${activeProxyDetails.country}\nServer: ${activeProxyDetails.server}\n${proxyDNSMessage}`;
-    browser.browserAction.setTitle({ tabId, title });
+    browserAction.setTitle({ tabId, title });
     await setTabExtBadge(tab, true, false, activeProxyDetails.countryCode);
     return;
   }
 
   // 4. Default: no proxy
-  browser.browserAction.setTitle({ tabId, title: 'Proxy not in use' });
+  browserAction.setTitle({ tabId, title: 'Proxy not in use' });
   await setTabExtBadge(tab, false, false);
 };
 
@@ -101,16 +102,16 @@ const setTabExtBadge = async (
   const { id: tabId } = tab;
 
   if (isExcluded) {
-    browser.browserAction.setBadgeText({ text: '🚫', tabId });
-    browser.browserAction.setBadgeBackgroundColor({ color: '#ffd524', tabId });
-    browser.browserAction.setBadgeTextColor({ color: 'black', tabId });
+    browserAction.setBadgeText({ text: '🚫', tabId });
+    browserAction.setBadgeBackgroundColor({ color: '#ffd524', tabId });
+    browserAction.setBadgeTextColor({ color: 'black', tabId });
   } else if (proxy) {
-    browser.browserAction.setBadgeText({ text: countryCode.toUpperCase(), tabId });
-    browser.browserAction.setBadgeBackgroundColor({ color: '#ffd524', tabId });
-    browser.browserAction.setBadgeTextColor({ color: 'black', tabId });
+    browserAction.setBadgeText({ text: countryCode.toUpperCase(), tabId });
+    browserAction.setBadgeBackgroundColor({ color: '#ffd524', tabId });
+    browserAction.setBadgeTextColor({ color: 'black', tabId });
   } else if (randomProxyMode) {
-    browser.browserAction.setBadgeText({ text: countryCode, tabId });
+    browserAction.setBadgeText({ text: countryCode, tabId });
   } else {
-    browser.browserAction.setBadgeText({ text: '', tabId });
+    browserAction.setBadgeText({ text: '', tabId });
   }
 };

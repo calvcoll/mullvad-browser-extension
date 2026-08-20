@@ -1,7 +1,16 @@
+import browserAction from '@/helpers/browserAction';
 import { getProxyPermissions } from '@/helpers/permissions';
 import { updateCurrentTabProxyBadge, updateTabProxyBadge } from '@/helpers/proxyBadge';
 import { handleProxyRequest } from '@/helpers/socksProxy/socksProxy';
+import {
+  applyChromeProxySettings,
+  clearChromeProxySettings,
+} from '@/helpers/socksProxy/chromeProxy';
 import { getActiveProxyDetails } from '@/helpers/tabs';
+
+// Chrome (MV3) has no equivalent of Firefox's per-request `browser.proxy.onRequest` hook,
+// so proxy routing is expressed as a PAC script instead - see helpers/socksProxy/chromeProxy.ts.
+const needsPacProxy = !browser.proxy?.onRequest;
 
 export const initProxyListeners = () => {
   // Will init listeners on extension start if permissions are granted
@@ -10,6 +19,25 @@ export const initProxyListeners = () => {
   // Will monitor permissions changes and update proxy accordingly
   browser.permissions.onAdded.addListener(initListeners);
   browser.permissions.onRemoved.addListener(cleanListeners);
+
+  if (needsPacProxy) {
+    // Storage is the only source of truth for proxy routing on Chrome, since there's no
+    // per-request hook to read it live from - regenerate the PAC script on every change.
+    browser.storage.onChanged.addListener((changes, areaName) => {
+      if (areaName !== 'local') return;
+      const proxyRelevantKeys = [
+        'excludedHosts',
+        'globalProxy',
+        'globalProxyDetails',
+        'hostProxies',
+        'hostProxiesDetails',
+        'randomProxyMode',
+      ];
+      if (proxyRelevantKeys.some((key) => key in changes)) {
+        initListeners();
+      }
+    });
+  }
 };
 
 const initListeners = async () => {
@@ -22,8 +50,12 @@ const initListeners = async () => {
     browser.tabs.onActivated.addListener(handleActivedTab);
     browser.tabs.onUpdated.addListener(handleUpdatedTab);
 
-    // Initialize proxy request listener
-    browser.proxy.onRequest.addListener(handleProxyRequest, { urls: ['<all_urls>'] });
+    if (needsPacProxy) {
+      await applyChromeProxySettings();
+    } else {
+      // Initialize proxy request listener
+      browser.proxy.onRequest.addListener(handleProxyRequest, { urls: ['<all_urls>'] });
+    }
   }
 };
 
@@ -36,7 +68,7 @@ const cleanListeners = async () => {
     const tabs = await browser.tabs.query({});
     for (const tab of tabs) {
       if (tab.id !== undefined) {
-        browser.browserAction.setBadgeText({ text: '', tabId: tab.id });
+        browserAction.setBadgeText({ text: '', tabId: tab.id });
       }
     }
 
@@ -44,8 +76,12 @@ const cleanListeners = async () => {
     browser.tabs.onActivated.removeListener(handleActivedTab);
     browser.tabs.onUpdated.removeListener(handleUpdatedTab);
 
-    // Remove proxy request listener
-    browser.proxy.onRequest.removeListener(handleProxyRequest);
+    if (needsPacProxy) {
+      await clearChromeProxySettings();
+    } else {
+      // Remove proxy request listener
+      browser.proxy.onRequest.removeListener(handleProxyRequest);
+    }
   }
 };
 

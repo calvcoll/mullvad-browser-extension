@@ -12,5 +12,6 @@ dist
 dist-ssr
 extension/manifest.json
 extension/*.md
+extension-chrome
 node_modules
 coverage
