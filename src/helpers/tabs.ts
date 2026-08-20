@@ -48,7 +48,8 @@ export const getActiveTabDetails = async () => {
     host: activeTabURL.hostname,
     protocol: activeTabURL.protocol,
     isAboutPage: activeTabURL.protocol === 'about:',
-    isExtensionPage: activeTabURL.protocol === 'moz-extension:',
+    isExtensionPage:
+      activeTabURL.protocol === 'moz-extension:' || activeTabURL.protocol === 'chrome-extension:',
   };
 };
 

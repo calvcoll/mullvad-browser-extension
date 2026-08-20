@@ -2,9 +2,9 @@
 
 # Mullvad Browser Extension
 
-Mullvad Browser Extension is a Firefox extension improving your browser experience while using
-Mullvad VPN. It also displays information about the connection, recommends optimal DNS settings, and
-a one-click access to [proxy servers](https://mullvad.net/en/help/socks5-proxy/).
+Mullvad Browser Extension is a Firefox and Chrome extension improving your browser experience while
+using Mullvad VPN. It also displays information about the connection, recommends optimal DNS
+settings, and a one-click access to [proxy servers](https://mullvad.net/en/help/socks5-proxy/).
 
 ## Download
 
@@ -28,12 +28,13 @@ _If you use `nvm`, run `nvm use` to automatically set these versions._
 For:
 
 - Firefox: last version (>91.1.0)
+- Chrome: last version
 
 ### **Developing**
 
 The first time, use `npm install` to install the necessary packages.
 
-To start the extension in a a temporary and clean browser:
+**Firefox:**
 
 - use `npm run dev` to automatically rebuild the extension when changes are saved.
 - use `npm start` in another terminal to start a development instance of Firefox with the extension
@@ -42,14 +43,32 @@ To start the extension in a a temporary and clean browser:
 The developer tools can be started by clicking on the `inspect` in the debugging tab (automatically
 opened).
 
+**Chrome:**
+
+Chrome's Manifest V3 CSP rules don't allow the popup/options pages to load Vite's dev server over
+HTTP, so there's no live-reload dev loop for Chrome. Instead:
+
+- use `npm run dev:chrome` to build an unminified, sourcemapped `extension-chrome/` folder, and
+  re-run it after each change.
+- load it via "Load unpacked" (see below).
+
 ### **Building**
+
+**Firefox:**
 
 - use `npm run build` to build the extension **first**
 - use `npm run pack:xpi` to create `.xpi` file in the root folder
 
+**Chrome:**
+
+- use `npm run build:chrome` to build the extension into `extension-chrome/` **first**
+- use `npm run pack:chrome` to create a `.zip` file in the root folder
+
 _There are other build options which you can view in `package.json`._
 
 ### **Testing the extension in your browser**
+
+**Firefox:**
 
 You can only install the extension temporarily when it is not signed by Mozilla. To do so:
 
@@ -59,6 +78,17 @@ You can only install the extension temporarily when it is not signed by Mozilla.
 - open `extension.xpi` file.
 
 The extension will automatically unload when Firefox is closed.
+
+**Chrome:**
+
+- open Chrome
+- enter "chrome://extensions" in the URL bar
+- enable "Developer mode" (top right)
+- click "Load unpacked" and select the `extension-chrome` folder (after running
+  `npm run build:chrome` or `npm run dev:chrome`)
+
+The extension will stay installed until you remove it; reload it from `chrome://extensions` after
+rebuilding.
 
 ### **Testing restart and persisting features**
 
@@ -90,6 +120,17 @@ The following permissions are optional, but are needed to use the proxy feature:
 - `<all_urls>` to specify a proxy configuration per domain (each request needs to be intercepted)
 
 _Permissions are automatically accepted when testing the extension._
+
+### **Proxy routing on Chrome**
+
+Firefox routes proxy traffic through a live per-request API. Chrome's Manifest V3 has no equivalent,
+so the Chrome build instead generates a
+[PAC script](https://developer.mozilla.org/en-US/docs/Web/HTTP/Proxy_servers_and_tunneling/Proxy_Auto-Configuration_PAC_file)
+from the same settings (see `src/helpers/socksProxy/chromeProxy.ts`). This is functionally
+equivalent for domain/global proxy rules, exclusions, and random-proxy mode, but has a couple of
+platform-inherent limitations: it can't distinguish speculative/prefetch requests, and it can't
+match the extension's own connectivity-check requests to the currently active tab's proxy the way
+the Firefox build does.
 
 ## Network requests
 

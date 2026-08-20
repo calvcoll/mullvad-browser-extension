@@ -1,3 +1,5 @@
+import browserAction from '@/helpers/browserAction';
+
 export enum Tab {
   SETTINGS = 'settings',
   PROXY = 'proxy',
@@ -7,7 +9,7 @@ export enum Tab {
 export const { version } = browser.runtime.getManifest();
 
 export const openPopup = () => {
-  browser.browserAction.openPopup();
+  browserAction.openPopup();
 };
 export const closePopup = () => {
   // The delay is added to stop a new empty browser window from opening
