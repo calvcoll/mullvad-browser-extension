@@ -47,7 +47,7 @@ export async function getManifest() {
       default_icon: chromeIcons,
       default_popup: './dist/popup/index.html',
     };
-    // Built as a standalone ES module bundle, see scripts/buildServiceWorker.ts
+    // Built as a standalone ES module bundle by the build:sw/dev:sw npm scripts (esbuild CLI).
     manifest.background = {
       service_worker: './dist/background.js',
       type: 'module',
